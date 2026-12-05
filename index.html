@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Auth | Secure Access</title>
+  <!-- Google Fonts: Inter with font-feature support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Canvas Background -->
+  <div class="ambient-scene" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-violet"></div>
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="noise-texture"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="auth-wrapper">
+    <!-- Main Interactive Card with Spotlight and Border Beam -->
+    <main class="auth-card" id="auth-card">
+      <div class="card-spotlight" id="card-spotlight"></div>
+      <div class="card-border-glow"></div>
+
+      <!-- Brand Header -->
+      <header class="brand-header">
+        <div class="brand-badge">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <span class="brand-name">NEXUS<span class="brand-dot"></span></span>
+        </div>
+        <div class="system-status">
+          <span class="status-pulse"></span>
+          <span>v2.4 Secure</span>
+        </div>
+      </header>
+
+      <!-- Tabs Header -->
+      <nav class="auth-tabs" role="tablist" aria-label="Authentication Options">
+        <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form-panel">
+          <span>Sign In</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form-panel">
+          <span>Create Account</span>
+        </button>
+        <div class="tab-glider"></div>
+      </nav>
+
+      <!-- Forms Slider Container -->
+      <div class="forms-slider">
+        <!-- LOGIN PANEL -->
+        <section class="form-panel active" id="login-form-panel" role="tabpanel" aria-labelledby="tab-login">
+          <div class="panel-header">
+            <h2>Welcome back</h2>
+            <p>Access your workspace and personal credentials.</p>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <input type="email" id="login-email" name="email" placeholder="name@example.com" required autocomplete="email" spellcheck="false">
+                <div class="input-highlight"></div>
+              </div>
+              <span class="field-error" id="login-email-error"></span>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="login-password">Password</label>
+                <a href="#forgot" class="forgot-link" id="forgot-password-link">Forgot password?</a>
+              </div>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" id="login-password" name="password" placeholder="••••••••••••" required autocomplete="current-password">
+                <div class="input-highlight"></div>
+                <button type="button" class="toggle-password" data-target="login-password" aria-label="Toggle password visibility">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="login-password-error"></span>
+            </div>
+
+            <div class="form-row remember-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="remember-me" name="remember">
+                <span class="custom-checkbox"></span>
+                <span>Keep me signed in for 30 days</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-animated" id="btn-login">
+              <span class="btn-shimmer"></span>
+              <span class="btn-content">
+                <span>Continue</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+              <div class="spinner hidden"></div>
+            </button>
+          </form>
+
+          <footer class="panel-footer">
+            <p>Don't have an account? <button type="button" class="link-btn switch-to-register">Register now</button></p>
+          </footer>
+        </section>
+
+        <!-- REGISTER PANEL -->
+        <section class="form-panel" id="register-form-panel" role="tabpanel" aria-labelledby="tab-register">
+          <div class="panel-header">
+            <h2>Create account</h2>
+            <p>Get started with your secure authentication identity.</p>
+          </div>
+
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label for="register-name">Full Name</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" id="register-name" name="fullname" placeholder="Muhammad Ali" required autocomplete="name">
+                <div class="input-highlight"></div>
+              </div>
+              <span class="field-error" id="register-name-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="register-email">Email Address</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <input type="email" id="register-email" name="email" placeholder="name@domain.com" required autocomplete="email" spellcheck="false">
+                <div class="input-highlight"></div>
+              </div>
+              <span class="field-error" id="register-email-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="register-phone">Phone Number</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <input type="tel" id="register-phone" name="phone" placeholder="+92 300 1234567" required autocomplete="tel">
+                <div class="input-highlight"></div>
+              </div>
+              <span class="field-error" id="register-phone-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="register-password">Password</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" id="register-password" name="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                <div class="input-highlight"></div>
+                <button type="button" class="toggle-password" data-target="register-password" aria-label="Toggle password visibility">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <!-- Segmented Modern Password Strength Bar -->
+              <div class="strength-meter" id="strength-meter">
+                <div class="strength-segments">
+                  <div class="strength-seg" id="seg-1"></div>
+                  <div class="strength-seg" id="seg-2"></div>
+                  <div class="strength-seg" id="seg-3"></div>
+                  <div class="strength-seg" id="seg-4"></div>
+                </div>
+                <div class="strength-meta">
+                  <span class="strength-text" id="strength-text">Password strength</span>
+                  <span class="strength-score" id="strength-score">0%</span>
+                </div>
+              </div>
+              <span class="field-error" id="register-password-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="register-confirm-password">Confirm Password</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" id="register-confirm-password" name="confirmPassword" placeholder="Confirm your password" required autocomplete="new-password">
+                <div class="input-highlight"></div>
+              </div>
+              <span class="field-error" id="register-confirm-password-error"></span>
+            </div>
+
+            <div class="form-row terms-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="register-terms" name="terms" required>
+                <span class="custom-checkbox"></span>
+                <span>I agree to the <a href="#" class="terms-link">Terms of Service</a> &amp; <a href="#" class="terms-link">Privacy Policy</a></span>
+              </label>
+              <span class="field-error" id="register-terms-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-animated" id="btn-register">
+              <span class="btn-shimmer"></span>
+              <span class="btn-content">
+                <span>Create Identity</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+              <div class="spinner hidden"></div>
+            </button>
+          </form>
+
+          <footer class="panel-footer">
+            <p>Already have an account? <button type="button" class="link-btn switch-to-login">Sign in</button></p>
+          </footer>
+        </section>
+      </div>
+    </main>
+
+    <!-- LOGGED IN DASHBOARD VIEW -->
+    <main class="auth-card dashboard-card hidden" id="dashboard-card">
+      <div class="card-spotlight"></div>
+      <div class="dashboard-header">
+        <div class="avatar-ring">
+          <div class="avatar" id="dash-avatar">PK</div>
+          <span class="avatar-badge-online"></span>
+        </div>
+        <h2>Welcome back, <span id="dash-name" class="gradient-text">User</span></h2>
+        <div class="dash-status">
+          <span class="status-indicator"></span>
+          <span>Verified Session Active</span>
+        </div>
+      </div>
+
+      <div class="dashboard-details">
+        <div class="detail-item">
+          <span class="detail-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span>Email</span>
+          </span>
+          <span class="detail-value code-font" id="dash-email">user@example.com</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>Phone</span>
+          </span>
+          <span class="detail-value code-font" id="dash-phone">+92 300 1234567</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Region</span>
+          </span>
+          <span class="detail-value" id="dash-city">Pakistan</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Created</span>
+          </span>
+          <span class="detail-value" id="dash-created">Today</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Persistence</span>
+          </span>
+          <span class="detail-value badge-session" id="dash-session">Persistent</span>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <button type="button" class="btn btn-outline btn-logout-action" id="btn-logout">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>End Session</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Database Module and UI Controller Scripts -->
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
