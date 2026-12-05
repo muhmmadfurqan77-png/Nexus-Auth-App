@@ -367,7 +367,7 @@ loginForm.addEventListener('submit', async (e) => {
   btnContent.classList.add('hidden');
 
   try {
-    const result = await AuthDB.authenticateUser(email, password);
+    const result = await AuthDB.authenticateUser(email, password, remember);
 
     setTimeout(() => {
       submitBtn.disabled = false;
@@ -424,15 +424,15 @@ function renderDashboard(userSession) {
     : 'Session Only';
 }
 
-function checkActiveSession() {
-  const activeSession = AuthDB.getSession();
+async function checkActiveSession() {
+  const activeSession = await AuthDB.fetchServerSession();
   if (activeSession) {
     renderDashboard(activeSession);
   }
 }
 
-btnLogout.addEventListener('click', () => {
-  AuthDB.clearSession();
+btnLogout.addEventListener('click', async () => {
+  await AuthDB.clearSession();
 
   dashboardCard.classList.add('hidden');
   authCard.classList.remove('hidden');
@@ -445,8 +445,11 @@ document.getElementById('forgot-password-link').addEventListener('click', (e) =>
   showToast('Password recovery instructions sent (Simulation).', 'info');
 });
 
-// App Initialization: Seed 4 Pakistani default users & check session
+// App Initialization: Check XAMPP backend health & active PHP session
 document.addEventListener('DOMContentLoaded', async () => {
-  await AuthDB.seedDefaults();
-  checkActiveSession();
+  const health = await AuthDB.checkHealth();
+  if (!health) {
+    showToast('Backend offline: start XAMPP Apache & MySQL.', 'error', 5000);
+  }
+  await checkActiveSession();
 });

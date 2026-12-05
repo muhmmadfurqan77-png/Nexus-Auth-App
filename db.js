@@ -1,159 +1,86 @@
 /**
  * =============================================================================
- * Database Module (db.js)
+ * Database & API Bridge Module (db.js)
  * =============================================================================
- * Manages all user data storage, password hashing, pre-seeded accounts,
- * and session state in the browser's localStorage / sessionStorage.
+ * Connects the Nexus Auth frontend to the XAMPP PHP + MySQL backend (`api.php`)
+ * backed by the `auth_db` database, and caches session state for UI rendering.
  */
 
-// Storage Keys
-const USERS_STORAGE_KEY = 'simple_auth_users';
 const SESSION_STORAGE_KEY = 'simple_auth_session';
-
-// 4 Pre-loaded Pakistani Accounts
-const PAKISTANI_DEMO_USERS = [
-  {
-    name: 'Muhammad Ali Khan',
-    email: 'ali.khan@gmail.com',
-    phone: '+92 300 1234567',
-    password: 'Pakistan@123',
-    city: 'Karachi, Sindh',
-    createdAt: 'Nov 12, 2026'
-  },
-  {
-    name: 'Fatima Noor Ahmed',
-    email: 'fatima.ahmed@yahoo.com',
-    phone: '+92 321 7654321',
-    password: 'Lahore@2026',
-    city: 'Lahore, Punjab',
-    createdAt: 'Nov 18, 2026'
-  },
-  {
-    name: 'Bilal Tariq Chaudhry',
-    email: 'bilal.tariq@gmail.com',
-    phone: '+92 333 9876543',
-    password: 'Islamabad@786',
-    city: 'Islamabad, ICT',
-    createdAt: 'Nov 22, 2026'
-  },
-  {
-    name: 'Ayesha Siddiqui',
-    email: 'ayesha.siddiqui@outlook.com',
-    phone: '+92 345 5551234',
-    password: 'Peshawar@99',
-    city: 'Peshawar, KPK',
-    createdAt: 'Nov 27, 2026'
-  }
-];
+const API_BASE = 'api.php';
 
 const AuthDB = {
   /**
-   * Hashes a password using standard native Web Crypto SHA-256
+   * Performs a JSON fetch request against the PHP/MySQL backend API.
    */
-  async hashPassword(plainText) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(plainText);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  async request(action, options = {}) {
+    const response = await fetch(`${API_BASE}?action=${encodeURIComponent(action)}`, {
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      },
+      ...options
+    });
+
+    const data = await response.json();
+    return { ok: response.ok, status: response.status, data };
   },
 
   /**
-   * Reads all registered users from localStorage
+   * Verifies that the XAMPP Apache + MySQL backend is active.
    */
-  getUsers() {
+  async checkHealth() {
     try {
-      const data = localStorage.getItem(USERS_STORAGE_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch (e) {
-      console.error('Error reading database:', e);
-      return [];
+      const { ok, data } = await this.request('health', { method: 'GET' });
+      return ok && data.success ? data : null;
+    } catch (err) {
+      console.error('Backend health check failed:', err);
+      return null;
     }
   },
 
   /**
-   * Saves users list to localStorage
-   */
-  saveUsers(users) {
-    try {
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users, null, 2));
-    } catch (e) {
-      console.error('Error saving to database:', e);
-    }
-  },
-
-  /**
-   * Finds a user by email address (case-insensitive)
-   */
-  findUserByEmail(email) {
-    const users = this.getUsers();
-    return users.find(u => (u.email || '').toLowerCase() === email.trim().toLowerCase());
-  },
-
-  /**
-   * Registers a new user account
+   * Registers a new user account in MySQL (`auth_db.users`).
    */
   async registerUser({ name, email, phone = '', password, city = 'Pakistan' }) {
-    const cleanEmail = email.trim().toLowerCase();
-
-    // Check if user already exists
-    if (this.findUserByEmail(cleanEmail)) {
-      return { success: false, message: 'An account with this email already exists.' };
-    }
-
-    const passwordHash = await this.hashPassword(password);
-    const newUser = {
-      id: 'usr_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
-      name: name.trim(),
-      email: cleanEmail,
-      phone: phone.trim(),
-      passwordHash: passwordHash,
-      city: city,
-      createdAt: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      })
-    };
-
-    const users = this.getUsers();
-    users.push(newUser);
-    this.saveUsers(users);
-
-    return { success: true, user: newUser };
+    const { data } = await this.request('register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, phone, password, city })
+    });
+    return data;
   },
 
   /**
-   * Authenticates user credentials
+   * Authenticates user credentials against MySQL (`auth_db.users`).
    */
-  async authenticateUser(email, password) {
-    const cleanEmail = email.trim().toLowerCase();
-    const user = this.findUserByEmail(cleanEmail);
-
-    if (!user) {
-      return { success: false, message: 'Invalid email or password.' };
-    }
-
-    const inputHash = await this.hashPassword(password);
-    if (user.passwordHash !== inputHash) {
-      return { success: false, message: 'Invalid email or password.' };
-    }
-
-    return {
-      success: true,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone || 'N/A',
-        city: user.city || 'Pakistan',
-        createdAt: user.createdAt
-      }
-    };
+  async authenticateUser(email, password, remember = false) {
+    const { data } = await this.request('login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, remember })
+    });
+    return data;
   },
 
   /**
-   * Saves active session (Persistent vs Temporary)
+   * Checks whether an active PHP session exists on the server.
+   */
+  async fetchServerSession() {
+    try {
+      const { ok, data } = await this.request('session', { method: 'GET' });
+      if (ok && data.success && data.user) {
+        this.setSession(data.user, !!data.user.remember);
+        return data.user;
+      }
+      return null;
+    } catch (err) {
+      console.error('Session check failed:', err);
+      return this.getSession();
+    }
+  },
+
+  /**
+   * Saves active session locally for fast UI hydration (Persistent vs Temporary).
    */
   setSession(user, remember = false) {
     const sessionData = {
@@ -171,7 +98,7 @@ const AuthDB = {
   },
 
   /**
-   * Gets currently active session
+   * Gets currently cached session.
    */
   getSession() {
     const local = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -182,53 +109,28 @@ const AuthDB = {
     try {
       return JSON.parse(active);
     } catch {
-      this.clearSession();
+      this.clearLocalSession();
       return null;
     }
   },
 
   /**
-   * Clears session (Logout)
+   * Clears local cached session keys.
    */
-  clearSession() {
+  clearLocalSession() {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     sessionStorage.removeItem(SESSION_STORAGE_KEY);
   },
 
   /**
-   * Seeds the 4 Pakistani dummy accounts if not present
+   * Clears both PHP server session and local session storage (Logout).
    */
-  async seedDefaults() {
-    const users = this.getUsers();
-    let updated = false;
-
-    for (const demo of PAKISTANI_DEMO_USERS) {
-      const existing = users.find(u => (u.email || '').toLowerCase() === demo.email.toLowerCase());
-      const hash = await this.hashPassword(demo.password);
-
-      if (!existing) {
-        users.push({
-          id: 'usr_pk_' + Math.random().toString(36).substring(2, 8),
-          name: demo.name,
-          email: demo.email,
-          phone: demo.phone,
-          passwordHash: hash,
-          city: demo.city,
-          createdAt: demo.createdAt
-        });
-        updated = true;
-      } else {
-        if (!existing.phone || !existing.city || existing.passwordHash !== hash) {
-          existing.phone = demo.phone;
-          existing.city = demo.city;
-          existing.passwordHash = hash;
-          updated = true;
-        }
-      }
-    }
-
-    if (updated) {
-      this.saveUsers(users);
+  async clearSession() {
+    this.clearLocalSession();
+    try {
+      await this.request('logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Logout request failed:', err);
     }
   }
 };
